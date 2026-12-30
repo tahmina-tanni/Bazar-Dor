@@ -10,13 +10,13 @@
 4. **Better Auth** email/password registration and login, plus optional Google and GitHub OAuth.
 5. **Profile and update information** route to update the signed-in user's name.
 6. **Toast notifications**, loading states, custom 404 page, and a responsive layout for mobile, tablet, and desktop.
-7. **API fallback data** so the UI can still be reviewed if the external API is temporarily unreachable. Demo fallback prices are illustrative, not live market quotes.
+7. **Honest API error states**: if the price API is unreachable, the app shows an error message with a retry button instead of sample prices.
 
 ## Technology stack
 
 - Next.js App Router (Next.js 16)
 - React + TypeScript
-- Tailwind CSS v4 (with custom responsive CSS)
+- Tailwind CSS v4 with DaisyUI 5 (custom `bazardor` theme in `app/globals.css`)
 - Better Auth
 - Prisma ORM + PostgreSQL
 - `react-hot-toast`
@@ -39,7 +39,7 @@
    ```
 
 4. Copy `.env.example` to `.env.local`.
-5. Fill in `DATABASE_URL` and `BETTER_AUTH_SECRET`. For local development, set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `http://localhost:3000`.
+5. Fill in `DATABASE_URL` and `BETTER_AUTH_SECRET`. The secret must be a random value of at least 32 characters (for example from `openssl rand -base64 32`); the app will not build or start without it. For local development, set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `http://localhost:3000`.
 6. Create the database tables:
 
    ```bash
@@ -55,7 +55,7 @@
 
 8. Open `http://localhost:3000`.
 
-> If you don't configure PostgreSQL, product pages can still show the API/demo data, but Better Auth login, signup, profile, and protected pages will not work. Use a real database for authentication.
+> If you don't configure PostgreSQL, the home and category pages still show API data, but Better Auth login, signup, profile, and protected pages will not work. Use a real database for authentication.
 
 ## API endpoints
 
@@ -68,17 +68,31 @@ Alternative: `https://api.abcz.workers.dev/api/bazardor`
 - `GET /categories`
 - `GET /categories/chal`
 
-Set `BAZARDOR_API_BASE_URL` in `.env.local` if you need to use the alternative API. The data adapter handles several common API field names; if the live API's response schema changes, update `lib/products.ts` accordingly.
+Set `BAZARDOR_API_BASE_URL` in `.env.local` if you need to use the alternative API. The API response types and mapping live in `lib/products.ts`; update them if the API schema changes.
 
 ## Better Auth setup
 
-1. Configure `DATABASE_URL` and `BETTER_AUTH_SECRET`.
-2. In Google Cloud Console, add your local and production callback URI. Better Auth's default callback path is usually `/api/auth/callback/google`.
-3. In GitHub OAuth App settings, add the callback URI shown by Better Auth for GitHub (typically `/api/auth/callback/github`).
-4. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, and `GITHUB_CLIENT_SECRET` to `.env.local` and to your Vercel project's Environment Variables.
-5. Make sure `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` use your deployed HTTPS domain in production.
+1. Configure `DATABASE_URL` (PostgreSQL) and `BETTER_AUTH_SECRET` (random string of at least 32 characters; generate with `openssl rand -base64 32`).
+2. For local development, set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `http://localhost:3000`.
+3. For Vercel / production, set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to your deployed HTTPS origin (e.g. `https://your-app.vercel.app`). If you use additional custom domains or preview aliases, add them as a comma-separated list in `BETTER_AUTH_TRUSTED_ORIGINS`.
+   - On Vercel HTTPS deployments, Better Auth automatically sets `Secure`, `HttpOnly`, `SameSite=Lax` cookies (`__Secure-better-auth.session_token`) and enables production rate limiting (`429 Too Many Requests` on rapid retries).
+   - `proxy.ts` performs an optimistic cookie check using `getSessionCookie()` from `better-auth/cookies`, and every protected Server Component (`/profile`, `/profile/update`, `/product/[slug]`) verifies the session against PostgreSQL via `auth.api.getSession()`.
+4. **Google OAuth setup (Google Cloud Console)**:
+   - Create or select a project → **APIs & Services → Credentials → Create Credentials → OAuth client ID** (Web application).
+   - Authorized JavaScript origins: `http://localhost:3000` and `https://<your-production-domain>`.
+   - Authorized redirect URIs:
+     - Local: `http://localhost:3000/api/auth/callback/google`
+     - Production: `https://<your-production-domain>/api/auth/callback/google`
+   - Copy Client ID and Client Secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+5. **GitHub OAuth setup (GitHub Developer Settings)**:
+   - Go to **Settings → Developer settings → OAuth Apps → New OAuth App**.
+   - Homepage URL: `https://<your-production-domain>` (or `http://localhost:3000` for a separate local app).
+   - Authorization callback URL:
+     - Local: `http://localhost:3000/api/auth/callback/github`
+     - Production: `https://<your-production-domain>/api/auth/callback/github`
+   - Copy Client ID and generate a Client Secret into `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 
-Social-login buttons are shown in the UI even when credentials are not set; the provider flow will fail until valid OAuth credentials are added. Never commit `.env.local` or real secrets to GitHub.
+Social-login buttons are shown in the UI even when OAuth credentials are not configured; clicking them returns a clean error toast (`PROVIDER_NOT_FOUND`) until valid credentials are added to `.env.local` / Vercel Environment Variables. Never commit `.env.local` or real secrets to GitHub.
 
 ## Deploy to Vercel
 
@@ -106,4 +120,4 @@ git add app/product app/profile app/not-found.tsx README.md .env.example && git 
 
 ## Important note about prices
 
-Prices in the local fallback list are sample values to keep the UI usable during an API outage. They are not guaranteed live or official market prices. Verify the live API response before presenting the app as a real-time market data service.
+All prices come from the BazarDor API; the app contains no sample prices. They are not guaranteed to be official market prices.

@@ -8,9 +8,9 @@ export default function ProfileUpdateForm({ currentName }: { currentName: string
   async function submit(e: FormEvent) {
     e.preventDefault(); if (!name.trim()) { toast.error("নাম লিখুন।"); return; }
     setBusy(true);
-    try { const result = await authClient.updateUser({ name: name.trim() }); if (result.error) { toast.error(result.error.message || "তথ্য আপডেট করা যায়নি।"); return; } toast.success("আপনার নাম আপডেট হয়েছে।"); router.push("/profile"); router.refresh(); }
+    try { const result = await authClient.updateUser({ name: name.trim() }); if (result.error) { toast.error("তথ্য আপডেট করা যায়নি।"); return; } toast.success("আপনার নাম আপডেট হয়েছে।"); router.push("/profile"); router.refresh(); }
     catch { toast.error("আপডেট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"); }
     finally { setBusy(false); }
   }
-  return <form className="auth-form profile-update-form" onSubmit={submit}><label>নাম<input value={name} onChange={e => setName(e.target.value)} required maxLength={80} /></label><button className="btn btn-primary" disabled={busy}>{busy ? "আপডেট হচ্ছে…" : "Update Information"}</button></form>;
+  return <form className="auth-form profile-update-form" onSubmit={submit} noValidate><label>নাম<input className="input w-full font-normal" value={name} onChange={e => setName(e.target.value)} maxLength={80} /></label><button className="btn btn-primary" disabled={busy}>{busy ? "আপডেট হচ্ছে…" : "Update Information"}</button></form>;
 }

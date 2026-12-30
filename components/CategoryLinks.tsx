@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-type Category = { slug: string; name: string; icon: string };
+import type { Category } from "@/lib/products";
 export default function CategoryLinks({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
+  const linkClass = (href: string) => `category-link btn btn-sm shrink-0 text-xs ${pathname === href ? "btn-primary active" : "btn-ghost"}`;
   return <nav className="container nav-categories" aria-label="পণ্যের ক্যাটাগরি">
-    <Link href="/" className={`category-link${pathname === "/" ? " active" : ""}`}>সব পণ্য</Link>
-    {categories.map(c => <Link key={c.slug} href={`/category/${encodeURIComponent(c.slug)}`} className={`category-link${pathname === `/category/${c.slug}` ? " active" : ""}`}>{c.icon} {c.name}</Link>)}
-    <Link href="/profile" className={`category-link profile-nav${pathname.startsWith("/profile") ? " active" : ""}`}>আমার প্রোফাইল</Link>
+    <Link href="/" className={linkClass("/")}>সব পণ্য</Link>
+    {categories.map(c => <Link key={c.slug} href={`/category/${encodeURIComponent(c.slug)}`} className={linkClass(`/category/${c.slug}`)}><span>{c.icon}</span> {c.name}</Link>)}
   </nav>;
 }
