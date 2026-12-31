@@ -2,6 +2,11 @@
 
 **বাজার দর** is a responsive Bengali-language market-price dashboard for checking everyday essentials, comparing approximate prices, and seeing which products have gone up or down. It is built with the Next.js App Router and uses the supplied BazarDor API when available.
 
+## Links
+
+- **Live Website:** https://bazar-dor-jet.vercel.app
+- **GitHub Repository:** https://github.com/tahmina-tanni/Bazar-Dor
+
 ## Features
 
 1. **Responsive home page** with a Bengali date, category navigation, scrolling price ticker, hero section, rising/falling price sections, and a product grid.
@@ -28,32 +33,37 @@
 - A PostgreSQL database (Neon, Supabase, or another hosted PostgreSQL provider is suitable for Vercel)
 - Google/GitHub OAuth credentials if you want social login enabled
 
-## Run locally in VS Code
+## Run locally
 
-1. Extract the project ZIP and open the **BazarDor** folder in VS Code.
-2. Open VS Code Terminal → New Terminal.
-3. Install dependencies:
+1. Clone the repository and open the project folder:
+
+   ```bash
+   git clone https://github.com/tahmina-tanni/Bazar-Dor.git
+   cd Bazar-Dor
+   ```
+
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-4. Copy `.env.example` to `.env.local`.
-5. Fill in `DATABASE_URL` and `BETTER_AUTH_SECRET`. The secret must be a random value of at least 32 characters (for example from `openssl rand -base64 32`); the app will not build or start without it. For local development, set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `http://localhost:3000`.
-6. Create the database tables:
+3. Copy `.env.example` to `.env.local`.
+4. Fill in `DATABASE_URL` and `BETTER_AUTH_SECRET`. The secret must be a random value of at least 32 characters (for example from `openssl rand -base64 32`); the app will not build or start without it. For local development, set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `http://localhost:3000`.
+5. Create the database tables:
 
    ```bash
    npx prisma generate
    npx prisma db push
    ```
 
-7. Start the app:
+6. Start the app:
 
    ```bash
    npm run dev
    ```
 
-8. Open `http://localhost:3000`.
+7. Open `http://localhost:3000`.
 
 > If you don't configure PostgreSQL, the home and category pages still show API data, but Better Auth login, signup, profile, and protected pages will not work. Use a real database for authentication.
 
@@ -102,21 +112,6 @@ Social-login buttons are shown in the UI even when OAuth credentials are not con
 4. Use a hosted PostgreSQL database and run `npx prisma db push` against that database once before testing auth.
 5. Deploy, then test `/`, `/category/chal`, `/signin`, `/signup`, `/profile`, and a product detail URL after refreshing the page.
 6. Add the production callback URLs to Google/GitHub OAuth settings. Callback URLs must match exactly.
-
-## Suggested Git commit sequence
-
-The assignment asks for at least eight meaningful commits. Make each commit after the matching milestone rather than one large final commit:
-
-```bash
-git add package.json tsconfig.json next.config.ts postcss.config.mjs && git commit -m "chore: initialize Next.js and TypeScript project"
-git add app/globals.css public && git commit -m "style: add responsive BazarDor design system and assets"
-git add lib/products.ts components/ProductCard.tsx && git commit -m "feat: connect product and category data with fallback"
-git add components/Navbar.tsx app/layout.tsx app/page.tsx && git commit -m "feat: build market home page and price ticker"
-git add app/category components/SortedProductList.tsx && git commit -m "feat: add category pages and price sorting"
-git add prisma lib/auth.ts lib/auth-client.ts app/api/auth proxy.ts && git commit -m "feat: configure Better Auth and protected routes"
-git add app/\(auth\) components/AuthForm.tsx components/Providers.tsx && git commit -m "feat: add email and social authentication UI"
-git add app/product app/profile app/not-found.tsx README.md .env.example && git commit -m "feat: add product details, profile, 404 and deployment docs"
-```
 
 ## Important note about prices
 
